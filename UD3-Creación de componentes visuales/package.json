@@ -1,0 +1,14 @@
+{
+  "name": "orange-duck-factory",
+  "private": true,
+  "description": "Aplicación de muestra (PHP) que usa el paquete orange-duck-components.",
+  "scripts": {
+    "setup": "npm --prefix components install",
+    "test": "npm run test:js && npm run test:php",
+    "test:js": "npm --prefix components test",
+    "test:php": "php tests/run.php",
+    "build": "npm --prefix components run build",
+    "package": "npm --prefix components run package",
+    "start": "php -S localhost:8000 router.php"
+  }
+}

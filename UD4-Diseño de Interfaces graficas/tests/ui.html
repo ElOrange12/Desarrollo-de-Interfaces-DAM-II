@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Pruebas de interfaz · Orange Circle Generator</title>
+<!--
+  Pruebas automáticas de la interfaz, sin herramientas externas: cargan la aplicación en un iframe
+  y simulan lo que haría una persona (teclado, clics, diálogos). Ver README, «Pruebas».
+  OJO: descargan «Prueba.ocg» y un TXT a la carpeta de descargas del navegador.
+    php -S 127.0.0.1:8001     (desde la carpeta del proyecto)  y abre http://127.0.0.1:8001/tests/ui.html
+-->
+<style>body{font:14px system-ui,sans-serif;margin:1rem}pre{white-space:pre-wrap}iframe{display:block;border:1px solid #888}</style>
+<h1>Pruebas de interfaz</h1>
+<pre id="out">Ejecutando…</pre>
+<iframe id="f" src="../index.php" title="Aplicación en prueba" style="width:1400px;height:880px"></iframe>
+<script type="module">
+import * as G from '../assets/js/geometry.js';
+import { validate } from '../assets/js/validation.js';
+import { describeShulkers, describeStacks } from '../assets/js/materials.js';
+import { UndoHistory } from '../assets/js/undo.js';
+import { labelStep } from '../assets/js/exporters.js';
+const out = []; const log = (ok, name, extra='') => out.push(`${ok ? 'PASS' : 'FAIL'} ${name}${extra ? ' :: ' + extra : ''}`);
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const until = async (fn, ms = 4000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true; } catch {} await wait(50); } return false; };
+const f = document.getElementById('f');
+await new Promise(r => f.onload = r); await wait(800);
+const w = f.contentWindow, d = w.document, $ = s => d.querySelector(s);
+const key = (el, k, o = {}) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }));
+const txt = s => $(s).textContent.trim();
+w.addEventListener('error', e => log(false, 'ERROR JS', e.message)); w.addEventListener('unhandledrejection', e => log(false, 'PROMESA RECHAZADA', String(e.reason && e.reason.stack || e.reason)));
+try {
+  // Lógica geométrica y validación (sin interfaz)
+  const P = (o) => ({ ...G.defaultParams(), ...o });
+  const n = (o) => G.countBlocks(G.generate(P(o)));
+  log(n({}) === 56 && n({ solid: true }) === 80, 'geometría: círculo de 21 (56 bloques; 80 macizo)');
+  log(n({ type: 'semicircle' }) === 48 && G.countRow(G.generate(P({ type: 'semicircle' })), 10) === 21, 'geometría: semicírculo con base cerrada');
+  log(n({ type: 'oval', width: 15, height: 9 }) === 32, 'geometría: óvalo 15 × 9');
+  log(JSON.stringify(G.rowRuns(G.generate(P({ type: 'ring', hole: 11 })), 10)) === '[5,5]', 'geometría: anillo con hueco exacto de 11');
+  log([1, 2, 8, 21, 22, 64].every((w) => { const g = G.generate(P({ width: w })); return G.isMirroredLeftRight(g) && G.isMirroredTopBottom(g); }), 'geometría: simetría con medidas pares e impares');
+  log(G.gridsEqual(G.generate(P({ type: 'arc', start: 0, end: 360 })), G.generate(P({}))), 'geometría: arco completo = círculo');
+  log(validate({ type: 'oval', width: '', height: '', thickness: '' }).summary.includes('3 campos'), 'validación: resumen con número de errores');
+  log(validate({ type: 'circle', width: '9', thickness: '5' }).warnings.length === 1, 'validación: aviso de grosor que rellena');
+  // Sin límite de diámetro
+  log(validate({ type: 'circle', width: '300', thickness: '1' }).valid, 'sin límite: un diámetro de 300 es válido');
+  log(validate({ type: 'circle', width: '0', thickness: '1' }).errors.width === 'Introduce una dimensión válida: un número entero de 1 bloque o más.', 'mínimo de 1 bloque con mensaje claro');
+  log(validate({ type: 'circle', width: '99999999999999999999', thickness: '1' }).errors.width.startsWith('Ese número es demasiado grande'), 'números que no se pueden calcular: mensaje claro');
+  log(G.countBlocks(G.generate(P({ width: 401, thickness: 3, solid: true }))) > 0 && G.isMirroredLeftRight(G.generate(P({ width: 400 }))), 'geometría: diámetros de 400 bloques, simétricos');
+  log(labelStep(0.05) === 500 && labelStep(24) === 1, 'reglas: etiquetas espaciadas a cualquier zoom', String(labelStep(0.05)));
+  const uh = new UndoHistory(100, { sizeOf: (x) => x, budget: 10 }); uh.push(6); uh.push(6); uh.push(20);
+  log(uh.undoStack.length === 1 && uh.undoStack[0] === 20, 'deshacer: con diseños enormes guarda menos pasos (al menos el último)');
+  // Material en stacks y shulkers (números enteros)
+  log(describeStacks(2208) === '34 stacks y 32 bloques', 'stacks: 2208 = 34 stacks y 32 bloques (no 34,5)', describeStacks(2208));
+  log(describeStacks(56) === 'Menos de 1 stack (56 bloques)' && describeStacks(128) === '2 stacks' && describeStacks(65) === '1 stack y 1 bloque', 'stacks: casos límite y singular');
+  log(describeShulkers(1727) === 'Menos de 1 shulker (cabe en uno)' && describeShulkers(1728) === '1 shulker completo, sin material fuera', 'shulkers: límite de 1728 bloques');
+  log(describeShulkers(3500) === '2 shulkers completos + 44 bloques fuera' && describeShulkers(2208) === '1 shulker completo + 7 stacks y 32 bloques fuera', 'shulkers: completos y material fuera', describeShulkers(3500));
+  log(txt('#info-total') === '56', 'inicio: círculo de 21 con 56 bloques', txt('#info-total'));
+  log(txt('#info-stacks') === 'Menos de 1 stack (56 bloques)' && txt('#info-shulkers') === 'Menos de 1 shulker (cabe en uno)', 'la zona de información muestra stacks y shulkers', txt('#info-stacks'));
+  // Validación
+  $('#f-width').value = ''; $('#config-form').requestSubmit(); await wait(50);
+  log(!$('#width-error').hidden && txt('#width-error') === 'Este campo es obligatorio.' && $('#f-width').getAttribute('aria-invalid') === 'true', 'campo vacío: error junto al campo', txt('#width-error'));
+  log(d.activeElement === $('#f-width'), 'foco va al campo con error');
+  log($('#statusbar').dataset.type === 'error' && txt('#status').includes('Introduce una dimensión válida'), 'barra de estado de error', txt('#status'));
+  log(txt('#info-total') === '56', 'el diseño anterior se conserva tras el error');
+  $('#f-width').value = '21'; $('#f-width').dispatchEvent(new w.Event('input', { bubbles: true }));
+  log($('#width-error').hidden, 'el error desaparece al corregir');
+  // Filtro numérico y flechas
+  $('#f-thickness').value = '1a'; $('#f-thickness').dispatchEvent(new w.Event('input', { bubbles: true }));
+  log($('#f-thickness').value === '1', 'solo se admiten dígitos', $('#f-thickness').value);
+  key($('#f-thickness'), 'ArrowUp'); log($('#f-thickness').value === '2', 'flecha arriba suma 1');
+  $('#config-form').requestSubmit(); await wait(50);
+  log(txt('#info-total') !== '56' && txt('#status').startsWith('Correcto: El diseño se ha generado correctamente.'), 'grosor 2 regenera', txt('#info-total'));
+  // Solo se ven las opciones editables de cada figura
+  const visible = () => ['#height-field', '#contour-section', '#outline-options', '#hole-section', '#angle-section'].filter((id) => !$(id).hidden).join(' ');
+  const pick = (type) => { d.querySelector(`input[value="${type}"]`).click(); return visible(); };
+  log(pick('circle') === '#contour-section #outline-options', 'círculo: sin alto, hueco ni ángulos', visible());
+  log(pick('semicircle') === '#contour-section #outline-options', 'semicírculo: mismas opciones que el círculo', visible());
+  log(pick('arc') === '#contour-section #outline-options #angle-section', 'arco: añade el tramo de ángulos', visible());
+  // «Generar figura» siempre a la vista, aunque el formulario no quepa y se desplace
+  { const z = $('.zone-config'), gbtn = $('#generate-button'); const inView = () => { const r = gbtn.getBoundingClientRect(), zr = z.getBoundingClientRect(); return r.top >= zr.top && r.bottom <= zr.bottom; };
+    z.scrollTop = 0; await wait(50); const top = inView(); z.scrollTop = Math.floor((z.scrollHeight - z.clientHeight) / 2); await wait(50); const mid = inView(); z.scrollTop = 0;
+    log(z.scrollHeight > z.clientHeight && top && mid, 'el botón Generar está siempre visible sin desplazarse', `alto ${z.scrollHeight}/${z.clientHeight}`); }
+  log(pick('oval') === '#height-field #contour-section #outline-options', 'óvalo: añade el alto', visible());
+  log(pick('ring') === '#hole-section' && $('#f-filled').closest('label').hidden, 'anillo: solo el hueco (ni relleno ni grosor)', visible());
+  pick('circle'); $('#f-filled').click(); await wait(20);
+  log($('#outline-options').hidden && !$('#contour-section').hidden, 'rellenar oculta el grosor y el contorno macizo');
+  $('#f-filled').click(); await wait(20);
+  log(!$('#outline-options').hidden, 'quitar el relleno los vuelve a mostrar');
+  // Figura grande rellena: el desglose se actualiza al generar
+  $('#f-width').value = '64'; $('#f-filled').checked = true; $('#f-filled').dispatchEvent(new w.Event('change', { bubbles: true }));
+  $('#config-form').requestSubmit(); await wait(100);
+  const big = Number(txt('#info-total').replace(/\D/g, ''));
+  log(big > 1728 && txt('#info-shulkers') === describeShulkers(big) && txt('#info-stacks') === describeStacks(big), 'círculo relleno de 64: shulkers completos y material fuera', `${big} → ${txt('#info-shulkers')}`);
+  $('#f-filled').checked = false; $('#f-filled').dispatchEvent(new w.Event('change', { bubbles: true })); $('#f-width').value = '21';
+  // Diámetro de 1000: se genera, «Ajustar» lo muestra entero (zoom < 100 %) y el visor lo dibuja en vista general
+  $('#f-width').value = '1000'; $('#config-form').requestSubmit(); await until(() => txt('#info-canvas') === '1.000 × 1.000 bloques' || txt('#info-canvas') === '1000 × 1000 bloques', 8000);
+  await wait(300);
+  const zc = $('#viewer-canvas'); const zctx = zc.getContext('2d'); const zd = zctx.getImageData(0, 0, zc.width, zc.height).data; let orange = 0;
+  for (let i = 0; i < zd.length; i += 4) if (zd[i] > 200 && zd[i + 1] > 100 && zd[i + 1] < 190 && zd[i + 2] < 90) orange++;
+  log(txt('#info-canvas').includes('× 1') && parseFloat(txt('#status-zoom').replace('Zoom: ', '').replace(',', '.')) < 100 && orange > 500, 'diámetro 1000: se genera y se ve entero', `${txt('#status-zoom')} · ${orange} px naranjas`);
+  // Diámetro de 5000 (25 millones de celdas): se pide confirmación; al cancelar no cambia nada
+  $('#f-width').value = '5000'; $('#config-form').requestSubmit(); await until(() => $('#dlg-confirm').open);
+  log($('#dlg-confirm').open && txt('#confirm-text').includes('25.000.000 celdas'), 'diseño enorme: confirmación con el tamaño', txt('#confirm-text').slice(0, 80));
+  d.querySelector('#confirm-buttons button[value="cancel"]').click(); await until(() => !$('#dlg-confirm').open);
+  log(txt('#info-canvas').includes('× 1') && !txt('#info-canvas').includes('5'), 'cancelar no cambia el diseño', txt('#info-canvas'));
+  await wait(200);
+  $('#f-width').value = '21';
+  // Óvalo
+  d.querySelector('input[value="oval"]').click(); await wait(20);
+  log(!$('#height-field').hidden && txt('#width-label') === 'Ancho (bloques)', 'óvalo muestra el alto');
+  $('#f-width').value = '31'; $('#f-height').value = '15'; $('#f-thickness').value = '1'; $('#config-form').requestSubmit(); await wait(100);
+  log(txt('#info-canvas') === '31 × 15 bloques', 'óvalo de 31 × 15', txt('#info-canvas'));
+  // Anillo con paridad incorrecta
+  d.querySelector('input[value="ring"]').click(); await wait(20);
+  log(!$('#hole-section').hidden && $('#contour-section').hidden && $('#height-field').hidden && $('#angle-section').hidden, 'anillo: solo diámetro y hueco (sin contorno, alto ni ángulos)');
+  $('#f-width').value = '21'; $('#f-hole').value = '10'; $('#config-form').requestSubmit(); await wait(50);
+  log(txt('#hole-error').includes('9 u 11'), 'paridad del hueco con sugerencia', txt('#hole-error'));
+  d.querySelector('input[value="circle"]').click(); $('#config-form').requestSubmit(); await wait(100);
+  log($('#hole-error').hidden && txt('#info-total') === '56', 'volver al círculo limpia el error y genera', txt('#info-total'));
+  // Teclado en el visor
+  const v = $('#viewer'); v.focus(); key(v, 'ArrowRight'); await wait(30);
+  log(!$('#selection-list').hidden && txt('#sel-position') === 'Columna 11, fila 11', 'flechas seleccionan celda', txt('#sel-position'));
+  key(v, 'ArrowUp', { shiftKey: true }); key(v, 'ArrowUp', { shiftKey: true }); key(v, 'ArrowUp'); await wait(30);
+  log(txt('#sel-position') === 'Columna 11, fila 1' && txt('#sel-content') === 'Bloque', 'Mayús+flecha mueve de 5 en 5', txt('#sel-position') + ' ' + txt('#sel-content'));
+  log(txt('#sel-row').startsWith('7 bloques'), 'bloques y tramos de la fila', txt('#sel-row'));
+  key(v, ' '); await wait(30);
+  log(txt('#info-edits') === '1 cambio manual' && txt('#info-total') === '55', 'Espacio quita el bloque', txt('#info-total'));
+  $('#f-symmetry').value = 'four-way'; key(v, 'ArrowDown'); key(v, ' '); await wait(30);
+  log(txt('#status').includes('más por simetría'), 'simetría cuádruple', txt('#status'));
+  key(d.body, 'z', { ctrlKey: true }); key(d.body, 'z', { ctrlKey: true }); await wait(30);
+  log(txt('#info-total') === '56' && txt('#info-edits').startsWith('Ninguno'), 'Ctrl+Z deshace dos veces', txt('#info-total'));
+  key(d.body, 'y', { ctrlKey: true }); await wait(30);
+  log(txt('#info-total') === '55', 'Ctrl+Y rehace', txt('#info-total'));
+  key(v, '+'); await wait(30); log(txt('#status-zoom') !== 'Zoom: 138 %', 'tecla + hace zoom', txt('#status-zoom'));
+  // Con zoom grande hay barras de desplazamiento y el canvas NO oscila de tamaño (regresión del bucle de redimensionado)
+  const sc = $('#viewer-scroll'), cv = $('#viewer-canvas');
+  key(v, '+'); key(v, '+'); key(v, '+'); await wait(300);
+  const size1 = `${cv.style.width}x${cv.style.height}`; await wait(300); const size2 = `${cv.style.width}x${cv.style.height}`;
+  log(sc.scrollWidth > sc.clientWidth && size1 === size2 && size1 === `${sc.clientWidth}pxx${sc.clientHeight}px`, 'zoom grande: barras de desplazamiento y canvas estable', `${size1} / ${size2}`);
+  const before = sc.scrollLeft; sc.scrollLeft += 100; await wait(50);
+  log(sc.scrollLeft > before, 'el diseño se desplaza con las barras');
+  key(v, '0'); await wait(100);
+  log(sc.scrollWidth <= sc.clientWidth, 'la tecla 0 ajusta el diseño al visor');
+  key(v, 'c'); await wait(30);
+  log($('#toolbar [data-command="toggle-coordinates"]').getAttribute('aria-pressed') === 'false', 'tecla C oculta coordenadas y actualiza la barra');
+  key(v, 'c');
+  // Exportar diseño (Ctrl+S → nombre → archivo .ocg). Se intercepta el archivo descargado para reimportarlo.
+  let lastBlob = null; const origURL = w.URL.createObjectURL; w.URL.createObjectURL = (b) => { lastBlob = b; return origURL.call(w.URL, b); };
+  key(d.body, 's', { ctrlKey: true }); await until(() => $('#dlg-name').open);
+  log($('#dlg-name').open && d.activeElement === $('#name-input') && txt('#name-title') === 'Exportar diseño', 'Ctrl+S abre «Exportar diseño» con el foco en el nombre');
+  $('#name-input').value = ''; $('#name-form').requestSubmit(); await wait(50);
+  log(txt('#name-error') === 'Este campo es obligatorio.' && $('#dlg-name').open, 'nombre vacío: el diálogo sigue abierto con el error');
+  $('#name-input').value = 'Prueba'; $('#name-form').requestSubmit(); await until(() => txt('#info-state').startsWith('Exportado'));
+  log(txt('#status').includes('«Prueba.ocg» está en tu carpeta de descargas') && txt('#info-state') === 'Exportado en Prueba.ocg', 'exportado con confirmación y nombre de archivo', txt('#status'));
+  const fileText = await lastBlob.text(); const parsed = JSON.parse(fileText);
+  log(parsed.format === 'orange-circle-generator' && parsed.name === 'Prueba' && parsed.rows.length === 21 && parsed.manualEdits === 1, 'el archivo .ocg contiene el diseño con sus retoques');
+  log(!d.title.startsWith('•'), 'título sin marca de cambios', d.title);
+  // Cambio → dirty
+  v.focus(); key(v, ' '); await wait(30);
+  log(d.title.startsWith('•') && txt('#info-state') === 'Cambios sin exportar', 'cambios marcados en título e insignia', d.title);
+  // Nuevo con cambios → Exportar / No exportar / Cancelar
+  $('#toolbar [data-command="new"]').click(); await until(() => $('#dlg-confirm').open);
+  const btns = [...d.querySelectorAll('#confirm-buttons button')].map(b => b.textContent);
+  log($('#dlg-confirm').open && btns.join('|') === 'Cancelar|No exportar|Exportar', 'aviso de cambios sin exportar', btns.join('|'));
+  d.querySelector('#confirm-buttons button[value="discard"]').click(); await until(() => txt('#info-name') === 'Sin título');
+  log(txt('#info-name') === 'Sin título' && txt('#info-total') === '56', 'No exportar crea un diseño nuevo');
+  // Importar el archivo exportado (como si se eligiera en el selector)
+  const importText = (text, name) => { const dt = new w.DataTransfer(); dt.items.add(new w.File([text], name, { type: 'application/json' })); const input = $('#import-input'); input.files = dt.files; input.dispatchEvent(new w.Event('change', { bubbles: true })); };
+  importText(fileText, 'Prueba.ocg'); await until(() => txt('#info-name') === 'Prueba');
+  log(txt('#info-name') === 'Prueba' && txt('#info-total') === '55' && txt('#info-state') === 'Exportado en Prueba.ocg', 'importar recupera el diseño con sus retoques', txt('#info-total'));
+  log(txt('#status').includes('Se ha importado «Prueba» desde «Prueba.ocg».'), 'confirmación de importación', txt('#status'));
+  // Archivos no válidos: error claro y el diseño en pantalla no cambia
+  importText('hola, esto no es un diseño', 'notas.txt'); await until(() => $('#dlg-confirm').open);
+  log(txt('#confirm-text').startsWith('Ese archivo no es un diseño') && txt('#info-name') === 'Prueba', 'archivo ajeno: error claro y el diseño no cambia', txt('#confirm-text'));
+  d.querySelector('#confirm-buttons button[value="ok"]').click(); await until(() => !$('#dlg-confirm').open);
+  const damaged = JSON.parse(fileText); damaged.rows[3] = 'xx';
+  importText(JSON.stringify(damaged), 'roto.ocg'); await until(() => $('#dlg-confirm').open);
+  log(txt('#confirm-text').startsWith('El archivo está dañado: la cuadrícula') && txt('#info-total') === '55', 'archivo dañado: explica qué falla', txt('#confirm-text'));
+  d.querySelector('#confirm-buttons button[value="ok"]').click(); await until(() => !$('#dlg-confirm').open);
+  const badParams = JSON.parse(fileText); badParams.params.width = 0;
+  importText(JSON.stringify(badParams), 'raro.ocg'); await until(() => $('#dlg-confirm').open);
+  log(txt('#confirm-text').includes('fuera de rango'), 'parámetros fuera de rango: se rechaza', txt('#confirm-text'));
+  d.querySelector('#confirm-buttons button[value="ok"]').click(); await until(() => !$('#dlg-confirm').open);
+  const mismatch = JSON.parse(fileText); mismatch.params.width = 999;
+  importText(JSON.stringify(mismatch), 'mal.ocg'); await until(() => $('#dlg-confirm').open);
+  log(txt('#confirm-text').includes('no coinciden con la cuadrícula') && txt('#info-name') === 'Prueba', 'medidas que no coinciden con la cuadrícula: se rechaza', txt('#confirm-text'));
+  d.querySelector('#confirm-buttons button[value="ok"]').click(); await until(() => !$('#dlg-confirm').open);
+  await wait(200); // el evento «close» del diálogo devuelve el foco un instante después
+  // Menú con teclado
+  const file = $('#menu-file'); file.focus(); key(file, 'ArrowDown'); await until(() => d.activeElement.textContent.startsWith('Nuevo diseño'), 1000);
+  log(file.getAttribute('aria-expanded') === 'true' && d.activeElement.textContent.startsWith('Nuevo diseño'), 'flecha abajo abre Archivo');
+  key(d.activeElement, 'ArrowRight'); await until(() => $('#menu-edit').getAttribute('aria-expanded') === 'true', 1000);
+  log($('#menu-edit').getAttribute('aria-expanded') === 'true', 'flecha derecha pasa a Edición');
+  key(d.activeElement, 'Escape'); await until(() => d.activeElement === $('#menu-edit'), 1000);
+  log($('#menu-edit').getAttribute('aria-expanded') === 'false' && d.activeElement === $('#menu-edit'), 'Esc cierra y devuelve el foco');
+  key(d.body, 'V', { altKey: true, shiftKey: true, code: 'KeyV' }); await wait(30);
+  log($('#menu-view').getAttribute('aria-expanded') === 'true', 'Alt+Mayús+V abre Vista');
+  d.querySelector('[data-command="theme-light"][role="menuitemradio"]').click(); await wait(50);
+  log(d.documentElement.dataset.theme === 'light' && $('[data-command="theme-light"]').getAttribute('aria-checked') === 'true', 'tema claro desde el menú');
+  // Historial de la sesión y confirmación destructiva (foco inicial en Cancelar)
+  $('.zone-info [data-command="history"]').click(); await until(() => $('#dlg-history').open);
+  const actions = [...d.querySelectorAll('#history-body tr td:nth-child(2)')].map(t => t.textContent);
+  log(actions.includes('Exportado diseño') && actions.includes('Importado'), 'historial de la sesión con exportar e importar', actions.join(','));
+  $('#history-clear').click(); await until(() => $('#dlg-confirm').open);
+  log(d.activeElement.textContent === 'Cancelar', 'en «Vaciar historial», el foco inicial está en Cancelar');
+  d.querySelector('#confirm-buttons button[value="cancel"]').click(); await until(() => !$('#dlg-confirm').open);
+  log(d.querySelectorAll('#history-body tr').length === actions.length, 'Cancelar no borra nada');
+  $('#dlg-history [data-close].button-primary').click(); await wait(50);
+  // Exportar TXT y vista de impresión
+  d.querySelector('[data-command="export-txt"]').click(); await wait(300);
+  log(txt('#status').includes('Se ha exportado el diseño como TXT'), 'exportar TXT confirma el archivo', txt('#status'));
+  d.querySelector('#menubar [data-command="print"]').click(); await wait(300);
+  log($('#dlg-print').open && d.querySelector('#print-preview img').naturalWidth > 0, 'vista de impresión con la hoja');
+  $('#dlg-print [data-close]').click();
+} catch (e) { log(false, 'EXCEPCIÓN', e.stack); }
+const report = out.join('\n') + `\nTOTAL ${out.filter(l => l.startsWith('PASS')).length}/${out.length}`;
+document.getElementById('out').textContent = report;
+document.title = report.includes('FAIL') ? 'FALLOS · pruebas de interfaz' : 'OK · pruebas de interfaz';
+</script>

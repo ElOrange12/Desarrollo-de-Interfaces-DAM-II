@@ -1,0 +1,43 @@
+{
+  "name": "orange-duck-components",
+  "version": "1.0.0",
+  "description": "Componentes web reutilizables de la fábrica de patitos Orange Duck Factory (Custom Elements + Shadow DOM, sin dependencias en tiempo de ejecución).",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core/index.js",
+    "./bundle": "./dist/orange-duck-components.min.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": [
+    "./src/index.js",
+    "./dist/*.js"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "esbuild src/index.js --bundle --format=esm --minify --sourcemap --target=es2022 --outfile=dist/orange-duck-components.min.js",
+    "prepack": "npm run build",
+    "package": "node -e \"require('fs').mkdirSync('../dist',{recursive:true})\" && npm pack --pack-destination ../dist"
+  },
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "duck",
+    "factory"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.19"
+  },
+  "devDependencies": {
+    "esbuild": "0.21.5",
+    "jsdom": "24.1.3"
+  }
+}

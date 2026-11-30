@@ -1,0 +1,245 @@
+/* Orange Duck Factory · Escuela Morse — estilos de la aplicación de muestra.
+   Los estilos internos de cada componente viven en su Shadow DOM;
+   aquí solo se maqueta la página y se ajusta el tema con variables --odf-*.
+   Estética de fábrica industrial: acero cepillado, placas de aluminio con remaches
+   y el naranja reservado para botones, luces e indicadores importantes. */
+
+:root {
+  /* Acero (oscuro) y aluminio (claro) */
+  --steel-950: #14171b;
+  --steel-900: #1b1f24;
+  --steel-800: #252b31;
+  --steel-700: #323940;
+  --steel-600: #48515a;
+  --steel-400: #8b959f;
+  --alu-50: #f3f5f6;
+  --alu-100: #e6e9ec;
+  --alu-200: #d3d8dc;
+  --alu-300: #b9c0c6;
+
+  /* Naranja de señalización */
+  --orange: #e8620c;
+  --orange-bright: #ff7a1f;
+  --orange-strong: #b9480a;
+  --orange-glow: rgba(255, 122, 31, .55);
+
+  --ink: #1b1f24;
+  --muted: #4f5962;
+  --on-dark: #e6e9ec;
+  --on-dark-muted: #9aa4ad;
+  --focus: #ffb74d;
+  --danger: #b91c1c;
+  --success: #2f7d4a;
+  --radius: 6px;
+  --font: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Acabados reutilizables */
+  --brushed: repeating-linear-gradient(0deg, rgba(255, 255, 255, .045) 0 1px, rgba(0, 0, 0, .035) 1px 2px, transparent 2px 4px);
+  --metal-light: linear-gradient(180deg, var(--alu-50), var(--alu-200));
+  --metal-dark: linear-gradient(180deg, var(--steel-700), var(--steel-800));
+  --metal-orange: linear-gradient(180deg, #d9590c, var(--orange-strong));
+  --hazard: repeating-linear-gradient(-45deg, var(--orange) 0 10px, var(--steel-900) 10px 20px);
+  --bevel-light: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(0, 0, 0, .12);
+  --bevel-dark: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -1px 0 rgba(0, 0, 0, .4);
+  --rivets:
+    radial-gradient(circle at 9px 9px, #c9cfd4 0 2px, #6b747c 2.5px 3px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 9px) 9px, #c9cfd4 0 2px, #6b747c 2.5px 3px, transparent 3.5px),
+    radial-gradient(circle at 9px calc(100% - 9px), #c9cfd4 0 2px, #6b747c 2.5px 3px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #c9cfd4 0 2px, #6b747c 2.5px 3px, transparent 3.5px);
+
+  /* Tema de los componentes */
+  --odf-ink: var(--ink);
+  --odf-muted: var(--muted);
+  --odf-accent: var(--orange);
+  --odf-accent-strong: var(--orange-strong);
+  --odf-surface: var(--alu-50);
+  --odf-line: var(--alu-300);
+  --odf-success: var(--success);
+  --odf-danger: var(--danger);
+  --odf-focus: var(--focus);
+  --odf-font: var(--font);
+  --odf-font-display: var(--font-display);
+  --odf-font-mono: var(--font-mono);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--on-dark); font: 500 16px/1.5 var(--font); background: var(--brushed), var(--steel-900); }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: .02em; text-transform: uppercase; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--orange); color: #fff; padding: 10px 14px; border-radius: var(--radius); font-weight: 700; }
+.skip-link:focus { top: 12px; }
+
+/* ---------- Botones ----------
+   Primario: placa naranja. Secundario: placa de aluminio. Ambos con bisel metálico. */
+.big-button, .soft-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 8px 22px;
+  border-radius: var(--radius); font: 700 16px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  transition: filter .15s, transform .08s; }
+.big-button { border: 1px solid #8a3507; background: var(--brushed), var(--metal-orange); color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #6e2a05, 0 0 0 0 var(--orange-glow); }
+.big-button:hover { filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #6e2a05, 0 0 14px var(--orange-glow); }
+.soft-button { border: 1px solid var(--alu-300); background: var(--brushed), var(--metal-light); color: var(--ink); box-shadow: var(--bevel-light), 0 2px 0 var(--steel-600); }
+.soft-button:hover { border-color: var(--orange); }
+.big-button:active, .soft-button:active { transform: translateY(1px); }
+.link-button { border: 0; background: none; padding: 6px 4px; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: underline; cursor: pointer; }
+.link-button:hover { color: var(--danger); }
+.pill-count { display: inline-block; padding: 2px 10px; border-radius: 3px; background: var(--steel-950); border: 1px solid var(--steel-600); color: var(--orange-bright);
+  font: 600 13px/1.5 var(--font-mono); letter-spacing: 0; text-transform: none; vertical-align: middle; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6); }
+
+/* ---------- Cabecera: barra de acero con franja de señalización ---------- */
+.topbar { position: relative; display: flex; align-items: center; gap: 14px; background: var(--brushed), var(--metal-dark); border-bottom: 1px solid var(--steel-950); box-shadow: var(--bevel-dark); }
+.topbar::after { content: ''; position: absolute; inset: auto 0 -5px; height: 4px; background: var(--hazard); opacity: .9; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--on-dark); font: 700 19px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+.brand-mark { display: grid; place-items: center; width: 42px; height: 38px; padding: 3px; border-radius: 5px; background: var(--steel-950); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .08); }
+.brand-mark svg { display: block; width: 100%; height: 100%; }
+.brand small { display: block; margin-top: 3px; font: 600 11px/1 var(--font-mono); color: var(--orange-bright); letter-spacing: .14em; }
+/* Indicador del nivel: pantalla LCD hundida en el panel */
+.level-pill { display: flex; align-items: baseline; gap: 10px; margin: 0 auto; padding: 6px 14px; border-radius: 4px; background: var(--steel-950); border: 1px solid var(--steel-600);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .06); color: var(--on-dark-muted); font: 500 13px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.level-pill b { color: var(--orange-bright); font-weight: 700; text-shadow: 0 0 8px var(--orange-glow); }
+.top-actions { display: flex; gap: 8px; }
+.icon-toggle { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--alu-300); border-radius: var(--radius);
+  cursor: pointer; background: var(--brushed), var(--metal-light); color: var(--steel-700); box-shadow: var(--bevel-light), 0 2px 0 var(--steel-950); }
+.icon-toggle[aria-pressed="true"] { color: var(--orange-strong); }
+.icon-toggle[aria-pressed="true"] [data-off], .icon-toggle[aria-pressed="false"] [data-on] { display: none; }
+.levels-button { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border: 1px solid #8a3507; border-radius: var(--radius); cursor: pointer;
+  background: var(--brushed), var(--metal-orange); color: #fff; font: 700 16px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 var(--steel-950); }
+.icon-toggle:hover { border-color: var(--orange); }
+.levels-button:hover { filter: brightness(1.08); }
+.icon-toggle:active, .levels-button:active { transform: translateY(1px); }
+
+/* ---------- Fábrica a pantalla completa ----------
+   La cadena de montaje ocupa todo lo que deja la cabecera; el ejercicio va en el panel de la máquina. */
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; min-height: 100dvh; }
+.topbar { flex: none; padding: 10px 20px; z-index: 2; }
+main { flex: 1; display: flex; min-height: 560px; padding: 14px 12px 12px; }
+.line { flex: 1; min-width: 0; }
+
+/* Panel de control (dentro de la máquina) */
+.panel { position: relative; color: var(--ink); }
+.exercise-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-bottom: 12px; }
+.head-left { justify-self: start; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lesson-title { margin: 0; padding: 2px 8px; border-radius: 3px; background: var(--steel-800); color: var(--orange-bright); font: 600 11px/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.exercise-title { margin: 0; text-align: center; font-size: clamp(18px, 2.3vw, 22px); color: var(--ink); outline: none; white-space: nowrap; }
+.piece-count { justify-self: end; margin: 0; color: var(--muted); font: 500 13px/1 var(--font-mono); text-transform: uppercase; white-space: nowrap; }
+.piece-count b { color: var(--orange-strong); }
+
+/* La chuleta se despliega debajo del panel, sobre la escena: no empuja la máquina ni tapa el ejercicio. */
+.cheatsheet { position: static; } /* la lista se coloca respecto al panel */
+.cheatsheet summary { cursor: pointer; padding: 2px 10px; border-radius: 3px; border: 1px solid var(--alu-300); background: var(--metal-light); box-shadow: var(--bevel-light);
+  color: var(--muted); font: 700 13px/1.5 var(--font-display); letter-spacing: .08em; text-transform: uppercase; list-style: none; }
+.cheatsheet summary::-webkit-details-marker { display: none; }
+.cheatsheet summary:hover, .cheatsheet[open] summary { border-color: var(--orange); color: var(--ink); }
+.cheat-list { position: absolute; z-index: 10; left: 50%; top: calc(100% + 26px); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 100%;
+  margin: 0; padding: 14px 22px; list-style: none; background: var(--rivets), var(--brushed), var(--metal-light); border: 1px solid var(--alu-300); border-top: 3px solid var(--orange);
+  border-radius: var(--radius); box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
+.cheatsheet[open] .cheat-list { overflow: hidden; }
+/* Barra de tiempo: se vacía en 5 s, lo mismo que tarda en cerrarse la chuleta (ver app.js). */
+.cheatsheet[open] .cheat-list::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--orange);
+  transform-origin: left; animation: cheat-countdown 5s linear forwards; }
+@keyframes cheat-countdown { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .cheatsheet[open] .cheat-list::after { display: none; } }
+.cheat-list li { display: flex; align-items: baseline; gap: 8px; padding: 3px 10px; border-radius: 3px; background: var(--steel-900); border: 1px solid var(--steel-950); }
+.cheat-list b { font: 700 17px/1.2 var(--font-display); color: var(--on-dark); }
+.cheat-list span { font: 700 15px/1 var(--font-mono); letter-spacing: 2px; color: var(--orange-bright); }
+
+/* Pato terminado (en el mismo panel) */
+.finish { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; text-align: left; }
+.finish-info { min-width: 0; }
+.finish-info p { margin: 0; }
+.finish-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--orange-strong); font: 700 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; }
+.finish-kicker::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--orange-bright); box-shadow: 0 0 8px var(--orange-glow); }
+.finish-title { margin: 4px 0; font-size: clamp(24px, 3.6vw, 34px); color: var(--ink); outline: none; overflow-wrap: anywhere; }
+.finish-look, .finish-stats { color: var(--muted); font-size: 14px; }
+.finish-stars { font-size: 18px; letter-spacing: 3px; color: var(--orange); }
+.finish-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Selector de niveles: armario de acero con placas de aluminio ---------- */
+.levels-dialog { width: min(1080px, 100% - 24px); max-height: min(90vh, 940px); padding: 0; border: 1px solid var(--steel-950); border-radius: 8px;
+  background: var(--brushed), var(--steel-800); color: var(--on-dark); box-shadow: var(--bevel-dark), 0 24px 60px rgba(0, 0, 0, .6); overflow: hidden; }
+.levels-dialog[open] { display: flex; flex-direction: column; animation: dialog-in .2s ease-out; }
+.levels-dialog::backdrop { background: rgba(10, 12, 15, .72); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px); } }
+.dialog-head { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 22px 18px; background: var(--brushed), var(--metal-dark); border-bottom: 1px solid var(--steel-950); }
+.dialog-head::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--hazard); }
+.dialog-head h2 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: clamp(22px, 3vw, 28px); color: var(--on-dark); }
+.close-button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius); border: 1px solid var(--alu-300);
+  background: var(--brushed), var(--metal-light); color: var(--steel-700); font-size: 18px; cursor: pointer; box-shadow: var(--bevel-light), 0 2px 0 var(--steel-950); }
+.close-button:hover { border-color: var(--orange); color: var(--orange-strong); }
+.dialog-body { flex: 1; overflow: auto; padding: 18px 22px 10px; }
+.levels-intro { margin: 0 0 18px; color: var(--on-dark-muted); }
+
+/* Secciones: cada una es una placa de aluminio remachada con su cabecera estampada. */
+.level-sections { display: grid; gap: 20px; }
+.level-section { padding: 18px 20px 20px; color: var(--ink); background: var(--rivets), var(--brushed), var(--metal-light); border: 1px solid var(--alu-300); border-radius: var(--radius);
+  box-shadow: var(--bevel-light), 0 3px 0 var(--steel-950); }
+.section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--alu-300); box-shadow: 0 1px 0 rgba(255, 255, 255, .8); }
+.section-index { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 4px; border: 1px solid var(--steel-950);
+  background: var(--brushed), var(--metal-dark); color: var(--on-dark); font: 700 20px/1 var(--font-display); box-shadow: var(--bevel-dark); }
+.level-section[data-section="alphabet"] .section-index { border-color: #8a3507; background: var(--brushed), var(--metal-orange); color: #fff; }
+.section-text { flex: 1; min-width: 0; }
+.section-text h3 { margin: 0 0 2px; font-size: 21px; color: var(--ink); }
+.section-text p { margin: 0; color: var(--muted); font-size: 14px; }
+.section-progress { flex: none; padding: 3px 10px; border-radius: 3px; background: var(--steel-950); border: 1px solid var(--steel-600); color: var(--orange-bright);
+  font: 600 13px/1.4 var(--font-mono); white-space: nowrap; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6); }
+
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.level-card { position: relative; display: grid; justify-items: start; align-content: start; gap: 4px; width: 100%; height: 100%; padding: 10px 12px 12px; border: 1px solid var(--alu-300); border-radius: 5px;
+  background: var(--brushed), linear-gradient(180deg, #fbfcfc, var(--alu-100)); color: var(--ink); cursor: pointer; text-align: left;
+  box-shadow: var(--bevel-light), 0 2px 0 var(--alu-300); transition: border-color .15s, box-shadow .15s, transform .08s; }
+.level-card:hover { border-color: var(--steel-600); box-shadow: var(--bevel-light), 0 2px 0 var(--steel-600); }
+.level-card:active { transform: translateY(1px); }
+/* Siguiente recomendado: borde naranja y luz encendida */
+.level-card[data-status="next"] { border-color: var(--orange); box-shadow: var(--bevel-light), 0 2px 0 var(--orange-strong), 0 0 0 1px var(--orange), 0 0 14px rgba(232, 98, 12, .25); }
+.level-card[aria-current] { border-color: var(--steel-700); box-shadow: var(--bevel-light), 0 2px 0 var(--steel-700), 0 0 0 1px var(--steel-700); }
+.level-card:focus-visible { outline: 2px solid var(--orange-bright); outline-offset: 2px; }
+.level-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+.level-number { padding: 1px 6px; border-radius: 3px; background: var(--steel-800); color: var(--on-dark); font: 700 12px/1.4 var(--font-mono); }
+.level-card[data-status="next"] .level-number { background: var(--orange); color: #fff; }
+.level-badge { font: 600 11px/1 var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.level-card[data-status="done"] .level-badge { color: var(--orange); font-size: 14px; letter-spacing: 1px; }
+.level-card[data-status="next"] .level-badge { display: inline-flex; align-items: center; gap: 6px; color: var(--orange-strong); }
+.level-card[data-status="next"] .level-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--orange-bright); box-shadow: 0 0 6px var(--orange-glow); }
+.level-duck { display: block; justify-self: center; width: 84px; aspect-ratio: 172 / 152; margin: 4px 0; }
+.level-card:not([data-status="done"]) .level-duck { opacity: .85; }
+.level-duck svg { display: block; width: 100%; height: 100%; }
+.level-title { color: var(--ink); font: 700 16px/1.2 var(--font-display); letter-spacing: .03em; text-transform: uppercase; }
+.level-summary { color: var(--muted); font: 500 12px/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.levels-foot { display: flex; justify-content: center; padding: 16px 0 6px; }
+.levels-foot .link-button { color: var(--on-dark-muted); }
+.levels-foot .link-button:hover { color: #f87171; }
+
+.noscript { margin: 0; padding: 14px; background: var(--hazard); color: #fff; text-align: center; font-weight: 700; text-shadow: 0 1px 2px #000; }
+
+/* ---------- Adaptable ---------- */
+@media (max-width: 640px) {
+  .topbar { gap: 8px; padding: 8px 10px; }
+  .brand-text, .levels-label { display: none; }
+  .level-pill { padding: 5px 10px; font-size: 12px; }
+  .levels-button { width: 42px; padding: 0; justify-content: center; }
+  main { padding: 5px 0 0; min-height: 600px; }
+  .exercise-head { grid-template-columns: 1fr auto; margin-bottom: 8px; }
+  .exercise-title { grid-column: 1 / -1; grid-row: 2; font-size: 18px; }
+  .finish { flex-direction: column; align-items: stretch; text-align: center; gap: 10px; }
+  .finish-kicker { justify-content: center; }
+  .finish-actions { justify-content: center; }
+  .finish-actions .big-button { flex-basis: 100%; }
+  .finish-actions .soft-button { flex: 1; }
+  .levels-dialog { width: 100%; max-width: 100%; max-height: 100%; height: 100%; border-radius: 0; border: 0; }
+  .dialog-body { padding: 14px 12px 10px; }
+  .level-section { padding: 14px 12px; }
+  .section-head { flex-wrap: wrap; }
+  .level-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+  .level-duck { width: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

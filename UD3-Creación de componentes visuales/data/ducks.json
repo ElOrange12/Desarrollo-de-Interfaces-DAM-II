@@ -1,0 +1,83 @@
+[
+    {
+        "id": "9392cca53a",
+        "name": "Sir Cuacsalot #7",
+        "bodyColor": "#a3d36b",
+        "beakColor": "#d9487a",
+        "accessory": "cap",
+        "expression": "sleepy",
+        "createdAt": "2026-11-27T08:08:40+00:00"
+    },
+    {
+        "id": "4eec22b955",
+        "name": "Doña Burbuja #6",
+        "bodyColor": "#8e91d7",
+        "beakColor": "#d9487a",
+        "accessory": "glasses",
+        "expression": "wink",
+        "createdAt": "2026-11-27T08:07:56+00:00"
+    },
+    {
+        "id": "e5f71cddad",
+        "name": "Remolino #5",
+        "bodyColor": "#f2aeca",
+        "beakColor": "#8a5a3b",
+        "accessory": "crown",
+        "expression": "sleepy",
+        "createdAt": "2026-11-27T08:07:20+00:00"
+    },
+    {
+        "id": "d6a9695813",
+        "name": "Gominola #4",
+        "bodyColor": "#ffbe98",
+        "beakColor": "#8a5a3b",
+        "accessory": "float",
+        "expression": "wink",
+        "createdAt": "2026-11-27T08:02:45+00:00"
+    },
+    {
+        "id": "d7f38730ff",
+        "name": "Turbo Cuac #3",
+        "bodyColor": "#ff7b68",
+        "beakColor": "#8a5a3b",
+        "accessory": "flower",
+        "expression": "happy",
+        "createdAt": "2026-11-27T07:50:30+00:00"
+    },
+    {
+        "id": "cf7288b921",
+        "name": "Capitán Pico #2",
+        "bodyColor": "#7dc9bd",
+        "beakColor": "#f17e36",
+        "accessory": "hat",
+        "expression": "sleepy",
+        "createdAt": "2026-11-27T07:50:08+00:00"
+    },
+    {
+        "id": "88169c0de8",
+        "name": "Remolino #1",
+        "bodyColor": "#f2aeca",
+        "beakColor": "#8a5a3b",
+        "accessory": "glasses",
+        "expression": "happy",
+        "createdAt": "2026-11-27T07:49:51+00:00"
+    },
+    {
+        "id": "0cb6034982",
+        "name": "Cuac Norris",
+        "bodyColor": "#ffb52e",
+        "beakColor": "#8a5a3b",
+        "accessory": "hat",
+        "expression": "grumpy",
+        "createdAt": "2026-11-26T13:38:25+00:00"
+    },
+    {
+        "id": "6cab548076",
+        "name": "Capitán Pico",
+        "bodyColor": "#ffb52e",
+        "beakColor": "#f17e36",
+        "accessory": "glasses",
+        "expression": "happy",
+        "createdAt": "2026-11-26T11:35:54+00:00"
+    }
+]

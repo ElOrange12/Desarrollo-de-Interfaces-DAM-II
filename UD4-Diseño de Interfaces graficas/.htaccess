@@ -1,0 +1,2 @@
+# Apache: no servir archivos ocultos (.git, etc.).
+RedirectMatch 404 /\.(?!well-known)

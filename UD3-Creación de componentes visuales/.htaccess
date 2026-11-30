@@ -1,0 +1,3 @@
+# Apache: no exponer código interno, pruebas, dependencias ni datos.
+RedirectMatch 404 /(node_modules|tests?|lib|data)(/|$)
+RedirectMatch 404 /\.(?!well-known)

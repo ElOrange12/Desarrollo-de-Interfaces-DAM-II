@@ -1,0 +1,742 @@
+/* Orange Circle Generator — estilos.
+   - Tema oscuro (predeterminado) y claro con variables --ocg-*; contrastes medidos con la
+     fórmula de WCAG 2.2 (docs/memoria.md, apartado 11).
+   - Tamaños en rem: «Texto grande» y el zoom del navegador escalan toda la interfaz.
+   - El visor (canvas) lee sus colores de las variables --grid-* para seguir el tema. */
+
+/* ---------- Temas ---------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15171c;
+  --surface: #1e2128;
+  --surface-2: #272b34;
+  --chip: #2e333d;
+  --separator: #3a404c;
+  --text: #eef0f3;            /* 14,1:1 sobre el panel */
+  --muted: #b7bdc8;           /* 8,5:1 */
+  --accent-text: #ffa552;     /* 8,3:1 */
+  --primary: #f28c28;
+  --primary-hover: #ff9f45;
+  --primary-text: #1b1106;    /* 7,6:1 sobre el botón */
+  --focus: #ffd166;           /* 11,2:1: color reservado para el foco */
+  --input-border: #8a93a6;    /* 5,2:1 */
+  --button-bg: #2b2f38;
+  --button-hover: #363b46;
+  --error: #ff8a80;
+  --error-bg: #3a1f22;
+  --success: #6edb9a;
+  --success-bg: #18321f;
+  --warning: #ffd166;
+  --warning-bg: #3a3016;
+  --info: #8ccbff;
+  --menu-hover-bg: #f28c28;
+  --menu-hover-text: #1b1106;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+
+  --grid-bg: #15171c;
+  --grid-empty: #252932;
+  --grid-line: #3a404c;
+  --grid-major: #6a7282;
+  --block: #f08a24;
+  --block-light: #ffb866;
+  --block-dark: #9c5310;
+  --axis: #7cc4ff;
+  --sel-outer: #000000;
+  --sel-inner: #ffffff;
+  --hover: rgba(255, 255, 255, .7);
+  --ruler-bg: #1e2128;
+  --ruler-text: #c9ced8;
+  --ruler-hi-bg: #f28c28;
+  --ruler-hi-text: #1b1106;
+  --placeholder: #b7bdc8;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f1ee;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --chip: #efece8;
+  --separator: #d6d2cc;
+  --text: #1c1e23;            /* 16,7:1 */
+  --muted: #4a505c;           /* 8,1:1 */
+  --accent-text: #a84b00;     /* 5,7:1 */
+  --primary: #b9530a;
+  --primary-hover: #a54806;
+  --primary-text: #ffffff;    /* 4,9:1 */
+  --focus: #0a58ca;           /* 6,4:1 */
+  --input-border: #6e7480;    /* 4,7:1 */
+  --button-bg: #e9e6e2;
+  --button-hover: #dcd8d3;
+  --error: #b42318;
+  --error-bg: #fdecea;
+  --success: #1d7a3d;
+  --success-bg: #e6f4ea;
+  --warning: #8a5a00;
+  --warning-bg: #fff4d6;
+  --info: #0b5cad;
+  --menu-hover-bg: #ffd9b8;
+  --menu-hover-text: #1c1e23;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .18);
+
+  --grid-bg: #e9e6e1;
+  --grid-empty: #ffffff;
+  --grid-line: #cdd1d8;
+  --grid-major: #7d8491;
+  --block: #cf6b12;           /* 3,6:1 sobre blanco (el naranja inicial daba 2,99:1) */
+  --block-light: #f6ad60;
+  --block-dark: #8a470b;
+  --axis: #0a58ca;
+  --sel-outer: #1c1e23;
+  --sel-inner: #ffffff;
+  --hover: rgba(28, 30, 35, .6);
+  --ruler-bg: #f3f1ee;
+  --ruler-text: #3a3f4a;
+  --ruler-hi-bg: #b9530a;
+  --ruler-hi-text: #ffffff;
+  --placeholder: #4a505c;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* «hidden» siempre gana a los display: flex/grid de los componentes. */
+[hidden] { display: none !important; }
+
+html {
+  font-size: 100%;           /* 16 px por defecto; respeta el tamaño elegido en el navegador */
+}
+
+html[data-text="large"] {
+  font-size: 118.75%;        /* 19 px: «Texto grande» (+19 %) */
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, Cantarell, sans-serif;
+  font-size: .9375rem;       /* 15 px */
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -.2em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: .5rem;
+  top: -3rem;
+  z-index: 100;
+  padding: .5rem 1rem;
+  background: var(--primary);
+  color: var(--primary-text);
+  font-weight: 700;
+  border-radius: 6px;
+}
+.skip-link:focus { top: .5rem; }
+
+kbd {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: .85em;
+}
+
+code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+
+/* ---------- Foco visible (WCAG 2.4.7) ----------
+   Anillo de 2 px en un color reservado (amarillo / azul), separado del control,
+   distinto del naranja de la selección. Solo con teclado (:focus-visible). */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Estructura de la aplicación ---------- */
+.app {
+  /* Columna flexible: cabecera, barra, aviso opcional, zonas (ocupan el resto) y barra de estado. */
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+}
+.app > .workspace { flex: 1; }
+
+.appbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 .75rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--separator);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.brand b { font-weight: 800; }
+.brand-mark { width: 1.4rem; height: 1.4rem; color: var(--primary); }
+
+/* ---------- Barra de menús ---------- */
+.menubar {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menubar > li { position: relative; }
+
+.menubar-item {
+  padding: .55rem .75rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.menubar-item:hover,
+.menubar-item[aria-expanded="true"] { background: var(--chip); }
+.menubar-item u { text-decoration-thickness: 2px; text-underline-offset: 2px; }
+
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 50;
+  min-width: 17rem;
+  margin: 0;
+  padding: .3rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.menu .submenu { top: -.35rem; left: 100%; }
+.menu li { position: relative; }
+
+.menu [role^="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: .45rem .75rem .45rem 2rem;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+.menu [role^="menuitem"]:hover,
+.menu [role^="menuitem"]:focus,
+.menu [aria-expanded="true"] {
+  background: var(--menu-hover-bg);
+  color: var(--menu-hover-text);
+}
+.menu [role^="menuitem"]:focus-visible { outline-offset: -2px; }
+.menu kbd { margin-left: auto; opacity: .85; }
+.menu [aria-disabled="true"] { opacity: .5; cursor: default; }
+.menu [aria-disabled="true"]:hover { background: none; color: inherit; }
+
+/* Marca de casillas y opciones de menú: símbolo, no solo color. */
+.menu [role="menuitemcheckbox"][aria-checked="true"]::before { content: "✓"; position: absolute; left: .7rem; font-weight: 700; }
+.menu [role="menuitemradio"][aria-checked="true"]::before { content: "●"; position: absolute; left: .7rem; font-size: .7em; }
+.menu [role="separator"] { height: 1px; margin: .3rem .5rem; background: var(--separator); }
+.submenu-arrow { margin-left: auto; font-size: 1.2em; line-height: 1; }
+.menu .empty-item { padding: .45rem .75rem .45rem 2rem; color: var(--muted); }
+
+/* ---------- Barra de herramientas ---------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .35rem .6rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--separator);
+  overflow-x: auto;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .4rem .65rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tool:hover:not([aria-disabled="true"]) { background: var(--chip); }
+/* Desactivado con aria-disabled: sigue en el recorrido de la barra y se anuncia como «no disponible». */
+.tool[aria-disabled="true"] { opacity: .45; cursor: default; }
+.button[aria-disabled="true"] { opacity: .45; cursor: default; }
+.tool[aria-pressed="true"] {
+  background: var(--chip);
+  border-bottom: 3px solid var(--accent-text);   /* activo: subrayado grueso + negrita */
+  font-weight: 700;
+}
+.tool-sep { width: 1px; height: 1.6rem; margin: 0 .3rem; background: var(--separator); }
+.tool-spacer { flex: 1; }
+
+/* ---------- Zonas ---------- */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(17rem, 20rem) minmax(0, 1fr) minmax(17rem, 21rem);
+  min-height: 0;
+}
+
+.zone {
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  padding: 1rem 1.1rem 1.4rem;
+}
+.zone-config { border-right: 1px solid var(--separator); }
+.zone-info { border-left: 1px solid var(--separator); display: flex; flex-direction: column; }
+
+.zone-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: .75rem;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* El encabezado no se encoge: la pista puede ocupar dos líneas sin que la tape el visor. */
+.zone-header { display: flex; flex: none; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; }
+.zone-header .hint { margin: 0; flex: 1 1 18rem; min-width: 0; }
+
+/* Jerarquía: título de zona > título de sección > etiqueta > pista */
+.zone-title {
+  margin: 0 0 .75rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent-text);
+}
+.zone-viewer .zone-title { margin: 0; }
+
+.section {
+  margin: 0 0 1rem;
+  padding: 0 0 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--separator);
+  min-width: 0;
+}
+.section-grow { flex: 1; border-bottom: 0; display: flex; flex-direction: column; }
+
+.section-title {
+  display: block;
+  margin: 0 0 .5rem;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.hint { margin: .25rem 0 0; font-size: .875rem; color: var(--muted); }
+.hint.center { text-align: center; }
+
+/* ---------- Formulario ---------- */
+.config-form label { display: block; }
+
+/* Los pasos se numeran solos y solo cuentan las secciones visibles: al ocultar las que no
+   aplican a la figura no quedan huecos en la numeración (1, 2, 3…). */
+.config-form { counter-reset: paso; }
+.config-form fieldset.section { counter-increment: paso; }
+.config-form fieldset.section > legend::before { content: counter(paso) ". "; }
+
+.shape-options { display: grid; gap: .15rem; }
+
+.config-form .shape-option {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .35rem .5rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.shape-option:hover { background: var(--chip); }
+.shape-option input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--primary); }
+.shape-option:has(input:checked) { background: var(--chip); font-weight: 700; }
+.shape-icon { width: 1.4em; height: 1.4em; color: var(--accent-text); }
+
+.field { margin: .6rem 0 0; }
+.field > label { margin-bottom: .25rem; }
+
+.number-row { display: flex; gap: .25rem; }
+
+input[type="text"],
+input[type="search"],
+select {
+  width: 100%;
+  min-width: 0;
+  padding: .45rem .6rem;
+  background: var(--surface-2);
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+}
+input::placeholder { color: var(--muted); opacity: 1; }
+input:disabled, select:disabled { opacity: .55; }
+
+/* Error: borde grueso + icono + mensaje (no solo color). */
+input[aria-invalid="true"] {
+  border: 2px solid var(--error);
+  padding: calc(.45rem - 1px) calc(.6rem - 1px);
+}
+
+.field-error {
+  display: flex;
+  gap: .4rem;
+  margin: .3rem 0 0;
+  font-weight: 700;
+  font-size: .9rem;
+  color: var(--error);
+}
+.field-error::before {
+  content: "✕";
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.2em;
+  height: 1.2em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: .75em;
+  line-height: 1;
+  margin-top: .2em;
+}
+
+.step {
+  flex: none;
+  width: 2.4rem;
+  padding: 0;
+  font-weight: 800;
+  background: var(--button-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.step:hover:not(:disabled) { background: var(--button-hover); }
+.step:disabled { opacity: .45; cursor: default; }
+
+.config-form .check,
+.check {
+  display: flex;
+  gap: .5rem;
+  align-items: flex-start;
+  margin: .3rem 0;
+  cursor: pointer;
+}
+.check input { width: 1.1rem; height: 1.1rem; margin: .15em 0 0; accent-color: var(--primary); flex: none; }
+.check:has(input:disabled) { opacity: .55; cursor: default; }
+
+.form-actions { display: grid; gap: .5rem; }
+
+/* «Generar figura» siempre visible: se queda pegado al pie del panel mientras se desplazan
+   las opciones. Ocupa todo el ancho del panel y una sombra lo separa del contenido. */
+.generate-bar {
+  position: sticky;
+  bottom: -1.4rem; /* compensa el relleno inferior del panel: la barra toca su borde */
+  z-index: 2;
+  display: grid;
+  gap: .5rem;
+  margin: .75rem -1.1rem -1.4rem; /* ocupa el ancho del panel y llega hasta su borde inferior */
+  padding: .75rem 1.1rem .9rem;
+  background: var(--surface);
+  border-top: 1px solid var(--separator);
+  box-shadow: 0 -8px 14px -10px rgba(0, 0, 0, .45);
+}
+
+/* Al recorrer el formulario con Tab, el campo enfocado no queda oculto tras la barra (WCAG 2.4.11). */
+.zone-config { scroll-padding-bottom: 9rem; }
+
+.form-message {
+  display: flex;
+  gap: .5rem;
+  margin: 0;
+  padding: .55rem .7rem;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.form-message[data-type="error"] { background: var(--error-bg); color: var(--error); }
+.form-message[data-type="warning"] { background: var(--warning-bg); color: var(--warning); }
+
+/* ---------- Botones ---------- */
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .9rem;
+  background: var(--button-bg);
+  border: 1px solid var(--separator);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.button:hover:not(:disabled) { background: var(--button-hover); }
+.button:disabled { opacity: .45; cursor: default; }
+
+.button-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  font-weight: 800;
+}
+.button-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.button-primary .icon { fill: currentColor; }
+#generate-button { padding: .7rem 1rem; font-size: 1.05rem; }
+
+.button-danger { color: var(--error); font-weight: 700; }
+
+/* ---------- Visor ---------- */
+.viewer {
+  position: relative;
+  flex: 1;
+  min-height: 12rem;
+  overflow: hidden;
+  background: var(--grid-bg);
+  border: 1px solid var(--separator);
+  border-radius: 6px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.viewer.panning { cursor: grabbing; }
+/* Arrastrando un archivo .ocg: borde discontinuo (forma, no solo color) que indica dónde soltarlo. */
+.viewer.drop-target { outline: 3px dashed var(--accent-text); outline-offset: -6px; }
+.viewer:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+/* El canvas queda debajo, fijo y fuera del contenido desplazable (así no altera las barras);
+   encima, la capa transparente que se desplaza con el espaciador del tamaño del diseño. */
+.viewer canvas { position: absolute; top: 0; left: 0; display: block; }
+.viewer-scroll { position: absolute; inset: 0; overflow: auto; }
+.viewer-spacer { pointer-events: none; }
+
+/* ---------- Zona de información ---------- */
+.design-name { margin: 0 0 .4rem; font-size: 1.15rem; font-weight: 800; overflow-wrap: anywhere; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0 0 .75rem;
+  padding: .15rem .65rem;
+  border-radius: 1rem;
+  background: var(--chip);
+  font-weight: 700;
+}
+.badge[data-state="saved"] { color: var(--success); }
+.badge[data-state="dirty"] { color: var(--warning); }
+
+.total-box {
+  display: grid;
+  margin-bottom: .8rem;
+  padding: .5rem .75rem;
+  background: var(--chip);
+  border-radius: 8px;
+}
+.total-caption { color: var(--muted); }
+.total-value { font-size: 2rem; font-weight: 800; color: var(--accent-text); line-height: 1.2; }
+.material-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .2rem .6rem;
+  margin: .4rem 0 0;
+  padding-top: .4rem;
+  border-top: 1px solid var(--separator);
+}
+.material-list dt { color: var(--muted); }
+.material-list dd { margin: 0; font-weight: 700; }
+.material-note { font-size: .8rem; }
+
+.info-list {
+  display: grid;
+  grid-template-columns: 6.6rem 1fr;
+  gap: .4rem .6rem;
+  margin: 0;
+}
+.info-list dt { color: var(--muted); }
+.info-list dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; white-space: pre-line; }
+
+.activity {
+  margin: 0 0 .6rem;
+  padding: 0;
+  list-style: none;
+  max-height: 12rem;
+  overflow-y: auto;
+  font-size: .875rem;
+}
+.activity li { padding: .2rem 0; border-bottom: 1px solid var(--separator); }
+.activity time { color: var(--muted); margin-right: .4rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- Barra de estado: icono + texto + color (nunca solo color) ---------- */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .45rem .9rem;
+  background: var(--surface);
+  border-top: 1px solid var(--separator);
+}
+.statusbar[data-type="success"] { background: var(--success-bg); }
+.statusbar[data-type="warning"] { background: var(--warning-bg); }
+.statusbar[data-type="error"] { background: var(--error-bg); }
+.statusbar[data-type="success"] .status-icon { color: var(--success); }
+.statusbar[data-type="warning"] .status-icon { color: var(--warning); }
+.statusbar[data-type="error"] .status-icon { color: var(--error); }
+.statusbar[data-type="info"] .status-icon { color: var(--info); }
+.status-text { flex: 1; margin: 0; min-width: 0; }
+.status-meta {
+  padding-left: .75rem;
+  border-left: 1px solid var(--separator);
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Menú contextual ---------- */
+.context-menu { position: fixed; top: 0; left: 0; }
+
+/* ---------- Diálogos ---------- */
+.dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.dialog-wide { width: min(52rem, calc(100vw - 2rem)); }
+.dialog::backdrop { background: rgba(0, 0, 0, .55); }
+
+.dialog-body { display: grid; gap: .6rem; padding: 1.2rem 1.3rem; }
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .2rem;
+  font-size: 1.2rem;
+}
+.dialog-title .icon { color: var(--warning); }
+.dialog[data-type="error"] .dialog-title .icon { color: var(--error); }
+.dialog[data-type="info"] .dialog-title .icon { color: var(--info); }
+.dialog p { margin: 0; }
+.dialog-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
+
+details.tech { font-size: .875rem; color: var(--muted); }
+details.tech pre { white-space: pre-wrap; margin: .4rem 0 0; }
+
+.table-wrap {
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid var(--separator);
+  border-radius: 6px;
+}
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { padding: .45rem .7rem; text-align: left; border-bottom: 1px solid var(--separator); }
+.data-table th { position: sticky; top: 0; background: var(--chip); }
+.data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table tbody tr { cursor: pointer; }
+.data-table tbody tr:hover { background: var(--chip); }
+.data-table tbody tr[aria-selected="true"] {
+  background: var(--menu-hover-bg);
+  color: var(--menu-hover-text);
+  font-weight: 700;
+}
+.data-table tbody tr:focus-visible { outline-offset: -3px; }
+.table-empty { padding: 1rem; color: var(--muted); }
+.shortcuts td:first-child { white-space: nowrap; }
+.shortcuts tbody tr { cursor: default; }
+
+.goto-grid { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .5rem .75rem; }
+
+.help-content { max-height: 26rem; overflow-y: auto; padding-right: .5rem; }
+.help-content h3 { margin: 1rem 0 .25rem; font-size: 1rem; color: var(--accent-text); }
+.help-content h3:first-child { margin-top: 0; }
+
+.print-preview {
+  max-height: 28rem;
+  overflow: auto;
+  padding: 1rem;
+  background: var(--bg);
+  border-radius: 6px;
+}
+.print-preview .sheet { margin: 0 auto; max-width: 40rem; box-shadow: var(--shadow); }
+
+/* Hoja de impresión (también se usa en la vista previa, con colores fijos de papel) */
+.sheet {
+  padding: 1.5rem;
+  background: #ffffff;
+  color: #1c1e23;
+  font-family: system-ui, sans-serif;
+}
+.sheet h2 { margin: 0 0 .3rem; font-size: 1.4rem; }
+.sheet p { margin: 0 0 .5rem; font-size: .85rem; color: #2b2f37; }
+.sheet img { display: block; max-width: 100%; height: auto; margin: .5rem 0; image-rendering: pixelated; }
+
+.print-sheet { display: none; }
+
+/* ---------- Pantallas estrechas ---------- */
+@media (max-width: 1100px) {
+  .workspace { grid-template-columns: minmax(16rem, 18rem) minmax(0, 1fr); }
+  .zone-info { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--separator); max-height: 40vh; }
+  .app { height: auto; min-height: 100vh; }
+  body { height: auto; }
+  .zone-viewer { min-height: 60vh; }
+}
+
+@media (max-width: 720px) {
+  .workspace { grid-template-columns: 1fr; }
+  .zone-config { border-right: 0; }
+  .appbar { flex-wrap: wrap; }
+  .tool span { display: none; }   /* solo iconos; siguen teniendo nombre accesible por el title/aria-label */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
+
+/* Modo de alto contraste del sistema: se respetan sus colores. */
+@media (forced-colors: active) {
+  .tool[aria-pressed="true"], .data-table tbody tr[aria-selected="true"] { outline: 2px solid CanvasText; }
+  .icon { stroke: CanvasText; }
+}
+
+/* ---------- Impresión: solo la hoja ---------- */
+@media print {
+  body { height: auto; background: #ffffff; }
+  .app, .context-menu, dialog, .skip-link { display: none !important; }
+  .print-sheet { display: block; }
+  .print-sheet .sheet { padding: 0; }
+}
